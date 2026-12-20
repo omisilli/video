@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>video — example</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/video@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/fancybox@1.0.0/index.css" />
+        <link rel="stylesheet" href="./example.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+        <script>
+            // The example's own: a browser that won't start the film by itself, as an
+            // iPhone in low power mode, or a slow connection. A press still plays it.
+            (() => {
+                const start = new URLSearchParams(location.search).get("start");
+                if (start === "refused") {
+                    const play = HTMLMediaElement.prototype.play;
+                    HTMLMediaElement.prototype.play = function () {
+                        return navigator.userActivation?.isActive
+                            ? play.call(this)
+                            : Promise.reject(new DOMException("Refused, for the example", "NotAllowedError"));
+                    };
+                }
+                if (start === "slow") Object.defineProperty(navigator, "connection", { value: { downlink: 1 } });
+            })();
+        </script>
+    </head>
+    <body>
+        <section id="banner" data-pg-video="banner" aria-label="Istanbul from the air">
+            <div class="pg-imageGroup">
+                <picture>
+                    <source media="(min-width: 48rem)" srcset="../media/banner-wide.jpg" width="1920" height="1080" />
+                    <img src="../media/banner-phone.jpg" width="608" height="1080" alt="" fetchpriority="high" />
+                </picture>
+                <video muted loop playsinline preload="none">
+                    <source media="(min-width: 48rem)" src="../media/banner-wide.mp4" type="video/mp4" />
+                    <source src="../media/banner-phone.mp4" type="video/mp4" />
+                </video>
+            </div>
+            <div class="over" data-pg-video-content>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+                <script>
+                    // The colour-scheme switch: one choice for every example, kept in this
+                    // browser — an example open in another tab follows it.
+                    (() => {
+                        const key = "pg-example-scheme";
+                        const root = document.documentElement;
+                        const system = matchMedia("(prefers-color-scheme: dark)");
+                        const buttons = document.querySelectorAll("[data-scheme-choice]");
+                        let choice = "system";
+                        try {
+                            choice = localStorage.getItem(key) || "system";
+                        } catch {}
+                        const apply = () => {
+                            const dark = choice === "dark" || (choice === "system" && system.matches);
+                            root.dataset.scheme = dark ? "dark" : "light";
+                            buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                        };
+                        buttons.forEach((b) =>
+                            b.addEventListener("click", () => {
+                                choice = b.dataset.schemeChoice;
+                                try {
+                                    localStorage.setItem(key, choice);
+                                } catch {}
+                                apply();
+                            }),
+                        );
+                        system.addEventListener("change", apply);
+                        addEventListener("storage", (e) => {
+                            if (e.key !== key) return;
+                            choice = e.newValue || "system";
+                            apply();
+                        });
+                        apply();
+                    })();
+                </script>
+                <h1>Two shores, one city</h1>
+                <p>A picture first, then the film over it. A phone gets its own, upright.</p>
+                <div data-pg-video-controls>
+                    <button type="button" data-pg-video-toggle hidden>
+                        <span data-pg-video-if="paused"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span data-pg-video-text>Play video</span></span>
+                        <span data-pg-video-if="playing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><span data-pg-video-text>Pause video</span></span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <main>
+            <section class="section">
+                <header>
+                    <h2>Try it on the banner above</h2>
+                    <p>
+                        When the film can't start by itself the picture stays, and the button says what it does. Make the
+                        window narrow, or turn a phone: the other film takes over.
+                    </p>
+                </header>
+                <div class="settings">
+                    <div role="group" aria-label="Play and pause button">
+                        <span>Play and pause button</span>
+                        <div class="choice">
+                            <button type="button" data-button="always">Always</button>
+                            <button type="button" data-button="blocked">Only if it didn't start</button>
+                            <button type="button" data-button="never">Never</button>
+                        </div>
+                    </div>
+                    <div role="group" aria-label="Starts by itself">
+                        <span>Starts by itself</span>
+                        <div class="choice">
+                            <button type="button" data-start="yes">Yes</button>
+                            <button type="button" data-start="refused">Browser refuses</button>
+                            <button type="button" data-start="slow">Slow connection</button>
+                        </div>
+                    </div>
+                    <div role="group" aria-label="Scrolled past">
+                        <span>Scrolled past</span>
+                        <div class="choice">
+                            <button type="button" data-offscreen="pause">It stops</button>
+                            <button type="button" data-offscreen="play">It plays on</button>
+                        </div>
+                    </div>
+                    <div role="group" aria-label="Height, on a phone">
+                        <span>Height, on a phone</span>
+                        <div class="choice">
+                            <button type="button" data-height="100svh">100svh</button>
+                            <button type="button" data-height="100lvh">100lvh</button>
+                        </div>
+                    </div>
+                </div>
+                <dl class="now">
+                    <div><dt>State</dt><dd><code data-now="state">idle</code></dd></div>
+                    <div><dt>Film</dt><dd><code data-now="file">none yet</code></dd></div>
+                </dl>
+            </section>
+
+            <section class="lower" data-pg-video="banner" aria-label="A film with sound">
+                <div class="pg-imageGroup">
+                    <img src="../media/sea.jpg" width="1280" height="720" alt="" loading="lazy" />
+                    <video muted loop playsinline preload="none" src="../media/sea.mp4"></video>
+                </div>
+                <div class="over" data-pg-video-content>
+                    <h2>Hear the sea</h2>
+                    <p>Silent until asked. It plays only while it is on screen.</p>
+                    <div data-pg-video-controls>
+                        <button type="button" data-pg-video-sound hidden>
+                            <span data-pg-video-if="muted"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg><span data-pg-video-text>Sound on</span></span>
+                            <span data-pg-video-if="sounding"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span data-pg-video-text>Sound off</span></span>
+                        </button>
+                        <button type="button" data-pg-video-toggle hidden>
+                            <span data-pg-video-if="paused"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span data-pg-video-text>Play video</span></span>
+                            <span data-pg-video-if="playing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><span data-pg-video-text>Pause video</span></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <header>
+                    <h2>Pressed to play</h2>
+                    <p>With sound, in the player it belongs to. No player of YouTube or Vimeo is loaded before the press.</p>
+                </header>
+                <ul class="films">
+                    <li>
+                        <div class="pg-imageGroup" data-pg-video="film">
+                            <picture>
+                                <source media="(min-width: 48rem)" srcset="../media/film.jpg" width="1280" height="720" />
+                                <img src="../media/film-phone.jpg" width="720" height="900" alt="" loading="lazy" />
+                            </picture>
+                            <video playsinline preload="none">
+                                <source media="(min-width: 48rem)" src="../media/film.mp4" type="video/mp4" />
+                                <source src="../media/film-phone.mp4" type="video/mp4" />
+                            </video>
+                            <button type="button" data-pg-video-play aria-label="Play: Cities by the water"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+                        </div>
+                        <h3>Cities by the water</h3>
+                        <p>The site's own files: one for a phone, one for a wide screen</p>
+                    </li>
+                    <li>
+                        <div class="pg-imageGroup" data-pg-video="film">
+                            <img src="https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" />
+                            <a data-pg-video-play href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" aria-label="Play: Big Buck Bunny"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></a>
+                        </div>
+                        <h3>YouTube</h3>
+                        <p>One starting holds the other</p>
+                    </li>
+                    <li>
+                        <div class="pg-imageGroup" data-pg-video="film">
+                            <img src="https://i.vimeocdn.com/video/452001751_640.jpg" width="640" height="360" alt="" loading="lazy" />
+                            <a data-pg-video-play href="https://vimeo.com/76979871" aria-label="Play: a Vimeo video"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></a>
+                        </div>
+                        <h3>Vimeo</h3>
+                        <p>The address's own settings are kept</p>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="still" aria-label="A picture, and the film on a card">
+                <div class="pg-imageGroup">
+                    <picture>
+                        <source media="(min-width: 48rem)" srcset="../media/still-wide.jpg" width="1920" height="1080" />
+                        <img src="../media/still-phone.jpg" width="608" height="1080" alt="" loading="lazy" />
+                    </picture>
+                </div>
+                <div class="over">
+                    <h2>No film behind the words</h2>
+                    <p>A picture never fails to start. The film waits on a card and opens large.</p>
+                </div>
+                <a class="card" href="../media/film.mp4" data-pg-fancybox="film" data-pg-fancybox-width="1280" data-pg-fancybox-height="720" data-pg-fancybox-caption="Cities by the water">
+                    <div class="pg-imageGroup">
+                        <img src="../media/film.jpg" width="1280" height="720" alt="" loading="lazy" />
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                    </div>
+                    <span><b>Watch the film</b> 40 sec</span>
+                </a>
+            </section>
+        </main>
+
+        <script type="module">
+            import { initVideo } from "https://cdn.jsdelivr.net/npm/@plusguard/video@1.0.0/dist/index.js";
+            import { initFancybox } from "https://cdn.jsdelivr.net/npm/@plusguard/fancybox@1.0.0/dist/index.js";
+
+            // The example's own: the settings, and what the banner says.
+            const banner = document.querySelector("#banner");
+            const query = new URLSearchParams(location.search);
+            const setting = (name, first, apply) => {
+                const buttons = document.querySelectorAll(`.choice [data-${name}]`);
+                const mark = (value) => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[name] === value)));
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        mark(b.dataset[name]);
+                        apply(b.dataset[name]);
+                    }),
+                );
+                mark(first);
+            };
+            setting("button", "always", (value) => banner.setAttribute("data-pg-video-button", value));
+            setting("offscreen", "pause", (value) => banner.setAttribute("data-pg-video-offscreen", value));
+            setting("height", "100svh", (value) => banner.style.setProperty("--pg-video-height", value));
+            if (query.get("start") === "slow") banner.setAttribute("data-pg-video-min-speed", "2");
+            setting("start", query.get("start") || "yes", (value) => {
+                location.search = value === "yes" ? "" : `?start=${value}`;
+            });
+            const now = (name) => document.querySelector(`[data-now="${name}"]`);
+            banner.addEventListener("pg-video:state", (event) => {
+                now("state").textContent = event.detail.state;
+                now("file").textContent = banner.querySelector("video").currentSrc.split("/").pop() || "none yet";
+            });
+
+            initVideo();
+            initFancybox();
+        </script>
+    </body>
+</html>

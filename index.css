@@ -1,0 +1,230 @@
+/*
+ * video — the CSS half: the film over its picture, the words over both, and
+ * the buttons.
+ *
+ * Set on the element or above:
+ *   --pg-video-height     a banner's height: 100svh — or 100lvh, any other
+ *   --pg-video-fit        how the film and its picture fill the box: cover
+ *   --pg-video-position   which part stays when they are cut: 50% 50%
+ *   --pg-video-ground     the colour under them, till the picture comes: #1a1c20
+ *   --pg-video-shade      how dark a banner is under its words, 0 to 1: 0.3
+ *   --pg-video-fade       how long the film takes to come over the picture: 700ms
+ *   --pg-video-ratio      a film's shape: 16 / 9
+ *   --pg-video-ink        the buttons' colour: #fff
+ *   --pg-video-glass      their ground: rgb(0 0 0 / 0.42)
+ *   --pg-video-edge       the buttons' room from the banner's edges: 1rem; from
+ *                         64rem 2rem
+ */
+
+[data-pg-video] {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--pg-video-ground, #1a1c20);
+}
+
+/* ---------- The banner ---------- */
+
+/* svh, not dvh: with dvh the box grows as a phone's address bar goes, and
+   the film is drawn anew at each step — it looks as if it stuck. */
+[data-pg-video="banner"] {
+    height: var(--pg-video-height, 100svh);
+}
+[data-pg-video="banner"] > .pg-imageGroup {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+[data-pg-video="banner"] > .pg-imageGroup > :is(picture, img, video),
+[data-pg-video="banner"] > .pg-imageGroup > picture > img,
+[data-pg-video="film"] > :is(picture, img, video, iframe),
+[data-pg-video="film"] > picture > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    border: 0;
+    object-fit: var(--pg-video-fit, cover);
+    object-position: var(--pg-video-position, 50% 50%);
+}
+[data-pg-video="banner"] > .pg-imageGroup > video {
+    opacity: 0;
+}
+/* Over the picture, which stays under it. Away again at once: another file's
+   turn. */
+[data-pg-video="banner"][data-pg-video-shown] > .pg-imageGroup > video {
+    opacity: 1;
+    transition: opacity var(--pg-video-fade, 700ms) ease;
+}
+[data-pg-video="banner"] > .pg-imageGroup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: var(--pg-video-shade, 0.3);
+    pointer-events: none;
+}
+
+/* The words and the buttons. In a banner of 100lvh they keep to the part an
+   address bar never covers. */
+[data-pg-video-content] {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    max-height: 100svh;
+}
+
+/* ---------- The buttons ---------- */
+
+[data-pg-video-controls] {
+    position: absolute;
+    z-index: 2;
+    right: var(--pg-video-edge, 1rem);
+    bottom: var(--pg-video-edge, 1rem);
+    display: flex;
+    gap: 0.5rem;
+}
+@media (min-width: 64rem) {
+    [data-pg-video-controls] {
+        right: var(--pg-video-edge, 2rem);
+        bottom: var(--pg-video-edge, 2rem);
+    }
+}
+:is([data-pg-video-toggle], [data-pg-video-sound]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    color: var(--pg-video-ink, #fff);
+    background: var(--pg-video-glass, rgb(0 0 0 / 0.42));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s;
+}
+:is([data-pg-video-toggle], [data-pg-video-sound])[hidden] {
+    display: none;
+}
+:is([data-pg-video-toggle], [data-pg-video-sound], [data-pg-video-play]):focus:not(:focus-visible) {
+    outline: none;
+}
+:is([data-pg-video-toggle], [data-pg-video-sound], [data-pg-video-play]):focus-visible {
+    outline: 2px solid var(--pg-video-ink, #fff);
+    outline-offset: 2px;
+}
+:is([data-pg-video-toggle], [data-pg-video-sound], [data-pg-video-play]) svg {
+    display: block;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+@media (hover: hover) {
+    :is([data-pg-video-toggle], [data-pg-video-sound]):hover {
+        background: color-mix(in srgb, var(--pg-video-glass, rgb(0 0 0 / 0.42)), #000 35%);
+    }
+}
+
+/* Which half of a button shows. */
+[data-pg-video-if] {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+}
+[data-pg-video]:is([data-pg-video-state="playing"], [data-pg-video-state="loading"]) [data-pg-video-if="playing"],
+[data-pg-video]:not([data-pg-video-state="playing"], [data-pg-video-state="loading"]) [data-pg-video-if="paused"],
+[data-pg-video][data-pg-video-muted] [data-pg-video-if="muted"],
+[data-pg-video]:not([data-pg-video-muted]) [data-pg-video-if="sounding"] {
+    display: inline-flex;
+}
+/* Its words are read aloud; seen only when the film did not start by itself
+   and the button has something to say. */
+[data-pg-video-text] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+[data-pg-video-state="blocked"] [data-pg-video-toggle] {
+    padding-inline: 1rem 1.25rem;
+}
+[data-pg-video-state="blocked"] [data-pg-video-toggle] [data-pg-video-text] {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+}
+
+/* ---------- The film, pressed to play ---------- */
+
+[data-pg-video="film"] {
+    aspect-ratio: var(--pg-video-ratio, 16 / 9);
+}
+[data-pg-video="film"] > :is(video, iframe) {
+    z-index: 1;
+    object-fit: contain;
+    background: #000;
+}
+[data-pg-video="film"]:not([data-pg-video-shown]) > video {
+    visibility: hidden;
+}
+/* The whole picture is the button; its mark in the middle. */
+[data-pg-video-play] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    color: var(--pg-video-ink, #fff);
+    background: none;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+[data-pg-video-play]:focus-visible {
+    outline-offset: -4px;
+}
+[data-pg-video-play] > svg {
+    box-sizing: border-box;
+    width: 4rem;
+    height: 4rem;
+    padding: 1.25rem;
+    border-radius: 50%;
+    background: var(--pg-video-glass, rgb(0 0 0 / 0.42));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: scale 0.25s;
+}
+@media (hover: hover) {
+    [data-pg-video-play]:hover > svg {
+        scale: 1.08;
+    }
+}
+[data-pg-video="film"][data-pg-video-shown] > [data-pg-video-play] {
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-pg-video] *,
+    [data-pg-video] {
+        transition: none !important;
+    }
+}

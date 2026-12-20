@@ -1,0 +1,416 @@
+/*
+ * The example's own look — the site's part: the words, the settings, the
+ * cards. Shared by the static example and the React one, so both look the
+ * same.
+ */
+
+:root {
+    --bg: #f6f7f7;
+    --surface: #ffffff;
+    --fg: #17262b;
+    --muted: #5b6b70;
+    --line: rgb(23 38 43 / 0.14);
+    --sea: #0f5a6b;
+    --sea-ink: #ffffff;
+    color-scheme: light;
+}
+:root[data-scheme="dark"] {
+    --bg: #0e1518;
+    --surface: #172125;
+    --fg: #e6eced;
+    --muted: #93a3a8;
+    --line: rgb(200 225 232 / 0.16);
+    --sea: #7cc4d3;
+    --sea-ink: #0b1f25;
+    color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+    margin: 0;
+    padding: 0;
+}
+ul {
+    list-style: none;
+}
+body {
+    font-family: system-ui, sans-serif;
+    line-height: 1.55;
+    color: var(--fg);
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+}
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+:focus:not(:focus-visible) {
+    outline: none;
+}
+code {
+    font-family: ui-monospace, monospace;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+/* Line icons, the same everywhere. */
+.icon {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+/* A picture's box: the size is the box's, the picture fills it. */
+.pg-imageGroup {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+.pg-imageGroup > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------- Words over a banner ---------- */
+.over {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    /* Room at the foot for the buttons, from 48rem at the side. */
+    padding: 1rem 1rem 5.25rem;
+    color: #ffffff;
+}
+.over h1,
+.over h2 {
+    max-width: 14ch;
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+.over h2 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+}
+.over > p {
+    max-width: 34rem;
+    font-size: clamp(1rem, 1.4vw, 1.1875rem);
+}
+.over .scheme {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}
+@media (min-width: 48rem) {
+    .over {
+        padding: 2rem 12rem 2rem 1.5rem;
+    }
+}
+@media (min-width: 64rem) {
+    .over {
+        padding: 2.5rem 14rem 2.5rem 2.5rem;
+    }
+    .over .scheme {
+        top: 2rem;
+        right: 2rem;
+    }
+}
+.lower {
+    --pg-video-height: clamp(26rem, 48vw, 40rem);
+}
+
+/* ---------- Switches ---------- */
+.scheme,
+.choice {
+    display: inline-flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.75rem;
+}
+.scheme button,
+.choice button {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    font-size: 0.875rem;
+}
+.scheme {
+    color: #ffffff;
+    background: rgb(0 0 0 / 0.42);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.scheme button[aria-pressed="true"] {
+    color: #17262b;
+    background: #ffffff;
+}
+.choice {
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+.choice button[aria-pressed="true"] {
+    color: var(--sea-ink);
+    background: var(--sea);
+}
+:is(.scheme, .choice) button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+@media (hover: hover) {
+    .choice button:not([aria-pressed="true"]):hover {
+        background: color-mix(in srgb, var(--fg) 9%, transparent);
+    }
+    .scheme button:not([aria-pressed="true"]):hover {
+        background: rgb(255 255 255 / 0.16);
+    }
+}
+
+/* ---------- Sections ---------- */
+.section {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 3.5rem 1rem;
+    display: grid;
+    gap: 1.5rem;
+}
+.section > header {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 42rem;
+}
+.section h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+.section p {
+    color: var(--muted);
+}
+@media (min-width: 48rem) {
+    .section {
+        padding: 5rem 1.5rem;
+    }
+}
+@media (min-width: 64rem) {
+    .section {
+        padding-inline: 2.5rem;
+    }
+}
+
+/* What can be tried on the first banner, and what it says. */
+.settings {
+    display: grid;
+    gap: 1.25rem;
+}
+.settings > div {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.settings span {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+.now {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+}
+.now div {
+    display: flex;
+    gap: 0.5rem;
+}
+.now dt {
+    color: var(--muted);
+}
+@media (min-width: 48rem) {
+    .settings {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 64rem) {
+    .settings {
+        grid-template-columns: repeat(2, auto);
+        justify-content: start;
+        gap: 1.5rem 5rem;
+    }
+}
+
+/* ---------- Films ---------- */
+.films {
+    display: grid;
+    gap: 1.5rem;
+}
+.films li {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+}
+.films [data-pg-video] {
+    border-radius: 0.75rem;
+}
+.films h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+.films li > p {
+    margin-top: -0.5rem;
+    font-size: 0.9375rem;
+}
+/* The phone's file is taller than the wide one. */
+.films li:first-child {
+    --pg-video-ratio: 4 / 5;
+}
+@media (min-width: 48rem) {
+    .films li:first-child {
+        --pg-video-ratio: 16 / 9;
+    }
+    .films {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .films li:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---------- A picture, and the film on a small card ---------- */
+.still {
+    position: relative;
+    isolation: isolate;
+    height: 100svh;
+    max-height: 56rem;
+    overflow: hidden;
+    background: #1a1c20;
+}
+.still > .pg-imageGroup {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+.still > .pg-imageGroup picture,
+.still > .pg-imageGroup picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.still > .pg-imageGroup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 25%, rgb(0 0 0 / 0.45) 60%, rgb(0 0 0 / 0.65));
+}
+.still .over {
+    height: 100%;
+    padding-bottom: 13rem;
+}
+.card {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    width: 13.5rem;
+    color: #ffffff;
+    text-decoration: none;
+}
+.card .pg-imageGroup {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+.card .pg-imageGroup > img {
+    transition: scale 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+/* A little dark, until the mouse is on it. */
+.card .pg-imageGroup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    opacity: 0.2;
+    transition: opacity 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.card .icon {
+    position: absolute;
+    inset: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    z-index: 1;
+    margin: auto;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    color: #000000;
+    fill: currentColor;
+    background: #ffffff;
+}
+.card > span {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+.card:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+    border-radius: 0.25rem;
+}
+@media (hover: hover) {
+    .card:hover .pg-imageGroup > img {
+        scale: 1.05;
+    }
+    .card:hover .pg-imageGroup::after {
+        opacity: 0;
+    }
+}
+@media (min-width: 48rem) {
+    .still .over {
+        padding: 2rem 22rem 2rem 1.5rem;
+    }
+    .card {
+        right: 1.5rem;
+        bottom: 1.5rem;
+        width: 17rem;
+    }
+}
+@media (min-width: 64rem) {
+    .still .over {
+        padding: 2.5rem 24rem 2.5rem 2.5rem;
+    }
+    .card {
+        right: 2rem;
+        bottom: 2rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card .pg-imageGroup > img,
+    .card .pg-imageGroup::after {
+        transition: none;
+    }
+}

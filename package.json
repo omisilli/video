@@ -1,0 +1,52 @@
+{
+    "name": "@plusguard/video",
+    "version": "1.0.0",
+    "description": "A silent film behind a banner, and films with sound that wait for a press: the picture at once, its own file for phone and wide screens, a play/pause button, low power mode handled. No dependencies, for any HTML or React.",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./index.css": "./index.css"
+    },
+    "files": [
+        "dist",
+        "index.ts",
+        "index.css",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": [
+        "*.css"
+    ],
+    "scripts": {
+        "build": "npx -p typescript tsc index.ts --outDir dist --declaration --target es2020 --module es2020 --lib dom,dom.iterable,es2020 --strict"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "license": "MIT",
+    "author": "PlusGuard",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/omisilli/video.git"
+    },
+    "keywords": [
+        "video",
+        "background-video",
+        "video-banner",
+        "hero-video",
+        "autoplay",
+        "playsinline",
+        "low-power-mode",
+        "poster",
+        "youtube",
+        "vimeo",
+        "lite-embed",
+        "react",
+        "vanilla"
+    ]
+}
