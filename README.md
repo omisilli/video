@@ -23,9 +23,9 @@ initVideo(); // the whole page, parts rendered later too
 Without a build step:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/video@1.1.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/video@1.1.1/index.css" />
 <script type="module">
-    import { initVideo } from "https://cdn.jsdelivr.net/npm/@plusguard/video@1.1.0/dist/index.js";
+    import { initVideo } from "https://cdn.jsdelivr.net/npm/@plusguard/video@1.1.1/dist/index.js";
     initVideo();
 </script>
 ```

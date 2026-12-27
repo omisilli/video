@@ -76,7 +76,7 @@
  * Event, on the root, bubbling: pg-video:state — detail: { state }.
  */
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.1.1";
 
 export type VideoState = "idle" | "loading" | "playing" | "paused" | "blocked" | "failed";
 
