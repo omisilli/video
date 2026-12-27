@@ -75,7 +75,7 @@
  *
  * Event, on the root, bubbling: pg-video:state — detail: { state }.
  */
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 const P = "data-pg-video";
 const at = (name) => `[${P}-${name}]`;
 /** How long the film may gather before it plays anyway. */
