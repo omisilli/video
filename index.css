@@ -20,6 +20,9 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
+}
+/* No weight: a skeleton's shine, or a ground of the site's, shows instead. */
+:where([data-pg-video]) {
     background: var(--pg-video-ground, #1a1c20);
 }
 
@@ -117,10 +120,10 @@
 :is([data-pg-video-toggle], [data-pg-video-sound])[hidden] {
     display: none;
 }
-:is([data-pg-video-toggle], [data-pg-video-sound], [data-pg-video-play]):focus:not(:focus-visible) {
+:is([data-pg-video-toggle], [data-pg-video-sound], [data-pg-video-play], [data-pg-video-retry]):focus:not(:focus-visible) {
     outline: none;
 }
-:is([data-pg-video-toggle], [data-pg-video-sound], [data-pg-video-play]):focus-visible {
+:is([data-pg-video-toggle], [data-pg-video-sound], [data-pg-video-play], [data-pg-video-retry]):focus-visible {
     outline: 2px solid var(--pg-video-ink, #fff);
     outline-offset: 2px;
 }
@@ -182,6 +185,11 @@
 [data-pg-video="film"]:not([data-pg-video-shown]) > video {
     visibility: hidden;
 }
+/* Its player is loading: there, but not seen. */
+[data-pg-video="film"]:not([data-pg-video-shown]) > iframe {
+    opacity: 0;
+    pointer-events: none;
+}
 /* The whole picture is the button; its mark in the middle. */
 [data-pg-video-play] {
     position: absolute;
@@ -203,6 +211,7 @@
     outline-offset: -4px;
 }
 [data-pg-video-play] > svg {
+    grid-area: 1 / 1;
     box-sizing: border-box;
     width: 4rem;
     height: 4rem;
@@ -222,9 +231,84 @@
     visibility: hidden;
 }
 
+/* On its way: a ring around the mark. Not for a film that is there at once. */
+[data-pg-video="film"][data-pg-video-state="loading"] > [data-pg-video-play]::before {
+    content: "";
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    width: 5rem;
+    height: 5rem;
+    border: 3px solid color-mix(in srgb, var(--pg-video-ink, #fff) 30%, transparent);
+    border-top-color: var(--pg-video-ink, #fff);
+    border-radius: 50%;
+    animation:
+        pg-video-turn 0.9s linear infinite,
+        pg-video-come 0.2s 0.15s both;
+}
+@keyframes pg-video-turn {
+    to {
+        rotate: 1turn;
+    }
+}
+@keyframes pg-video-come {
+    from {
+        opacity: 0;
+    }
+}
+
+/* It couldn't be had: said in the middle of its picture. */
+[data-pg-video-failed] {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    height: fit-content;
+    margin: auto;
+    padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+    border-radius: 1.75rem;
+    color: var(--pg-video-ink, #fff);
+    background: var(--pg-video-glass, rgb(0 0 0 / 0.42));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    font-size: 0.9375rem;
+}
+[data-pg-video-failed][hidden] {
+    display: none;
+}
+[data-pg-video-retry] {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    color: inherit;
+    background: rgb(255 255 255 / 0.18);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+    [data-pg-video-retry]:hover {
+        background: rgb(255 255 255 / 0.3);
+    }
+}
+[data-pg-video="film"][data-pg-video-state="failed"]:has(> [data-pg-video-failed]) > [data-pg-video-play] > svg {
+    visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-pg-video] *,
     [data-pg-video] {
         transition: none !important;
+    }
+    /* It doesn't turn: it comes and goes. */
+    [data-pg-video="film"][data-pg-video-state="loading"] > [data-pg-video-play]::before {
+        animation: pg-video-come 1s 0.15s infinite alternate both;
     }
 }

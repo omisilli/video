@@ -40,8 +40,10 @@
         <section id="banner" data-pg-video="banner" aria-label="Istanbul from the air">
             <div class="pg-imageGroup">
                 <picture>
-                    <source media="(min-width: 48rem)" srcset="../media/banner-wide.jpg" width="1920" height="1080" />
-                    <img src="../media/banner-phone.jpg" width="608" height="1080" alt="" fetchpriority="high" />
+                    <source type="image/avif" media="(min-width: 48rem)" srcset="../media/banner-wide-1280.avif 1280w, ../media/banner-wide.avif 1920w" sizes="max(100vw, 177.8vh)" width="1920" height="1080" />
+                    <source media="(min-width: 48rem)" srcset="../media/banner-wide-1280.jpg 1280w, ../media/banner-wide.jpg 1920w" sizes="max(100vw, 177.8vh)" width="1920" height="1080" />
+                    <source type="image/avif" srcset="../media/banner-phone-405.avif 405w, ../media/banner-phone.avif 608w" sizes="max(100vw, 56.3vh)" />
+                    <img src="../media/banner-phone.jpg" srcset="../media/banner-phone-405.jpg 405w, ../media/banner-phone.jpg 608w" sizes="max(100vw, 56.3vh)" width="608" height="1080" alt="" fetchpriority="high" />
                 </picture>
                 <video muted loop playsinline preload="none">
                     <source media="(min-width: 48rem)" src="../media/banner-wide.mp4" type="video/mp4" />
@@ -106,7 +108,8 @@
                     <h2>Try it on the banner above</h2>
                     <p>
                         When the film can't start by itself the picture stays, and the button says what it does. Make the
-                        window narrow, or turn a phone: the other film takes over.
+                        window narrow, or turn a phone: the other film takes over. Its file can't be had: the picture stays
+                        here too — and a film pressed to play, below, offers another try.
                     </p>
                 </header>
                 <div class="settings">
@@ -124,6 +127,13 @@
                             <button type="button" data-start="yes">Yes</button>
                             <button type="button" data-start="refused">Browser refuses</button>
                             <button type="button" data-start="slow">Slow connection</button>
+                        </div>
+                    </div>
+                    <div role="group" aria-label="The films' files">
+                        <span>The films' files</span>
+                        <div class="choice">
+                            <button type="button" data-files="there">There</button>
+                            <button type="button" data-files="missing">Can't be had at first</button>
                         </div>
                     </div>
                     <div role="group" aria-label="Scrolled past">
@@ -149,7 +159,10 @@
 
             <section class="lower" data-pg-video="banner" aria-label="A film with sound">
                 <div class="pg-imageGroup">
-                    <img src="../media/sea.jpg" width="1280" height="720" alt="" loading="lazy" />
+                    <picture>
+                        <source type="image/avif" srcset="../media/sea-800.avif 800w, ../media/sea.avif 1280w" sizes="max(100vw, 46.25rem)" />
+                        <img src="../media/sea.jpg" srcset="../media/sea-800.jpg 800w, ../media/sea.jpg 1280w" sizes="max(100vw, 46.25rem)" width="1280" height="720" alt="" loading="lazy" />
+                    </picture>
                     <video muted loop playsinline preload="none" src="../media/sea.mp4"></video>
                 </div>
                 <div class="over" data-pg-video-content>
@@ -171,36 +184,50 @@
             <section class="section">
                 <header>
                     <h2>Pressed to play</h2>
-                    <p>With sound, in the player it belongs to. No player of YouTube or Vimeo is loaded before the press.</p>
+                    <p>
+                        With sound, in the player it belongs to. No player of YouTube or Vimeo is loaded before the press,
+                        and the picture is the site's own. It stays until the film plays, a ring around the mark.
+                    </p>
                 </header>
                 <ul class="films">
                     <li>
                         <div class="pg-imageGroup" data-pg-video="film">
                             <picture>
-                                <source media="(min-width: 48rem)" srcset="../media/film.jpg" width="1280" height="720" />
-                                <img src="../media/film-phone.jpg" width="720" height="900" alt="" loading="lazy" />
+                                <source type="image/avif" media="(min-width: 48rem)" srcset="../media/film-960.avif 960w, ../media/film.avif 1280w" sizes="(min-width: 80rem) 75rem, 100vw" width="1280" height="720" />
+                                <source media="(min-width: 48rem)" srcset="../media/film-960.jpg 960w, ../media/film.jpg 1280w" sizes="(min-width: 80rem) 75rem, 100vw" width="1280" height="720" />
+                                <source type="image/avif" srcset="../media/film-phone-480.avif 480w, ../media/film-phone.avif 720w" sizes="100vw" />
+                                <img src="../media/film-phone.jpg" srcset="../media/film-phone-480.jpg 480w, ../media/film-phone.jpg 720w" sizes="100vw" width="720" height="900" alt="" loading="lazy" />
                             </picture>
                             <video playsinline preload="none">
                                 <source media="(min-width: 48rem)" src="../media/film.mp4" type="video/mp4" />
                                 <source src="../media/film-phone.mp4" type="video/mp4" />
                             </video>
                             <button type="button" data-pg-video-play aria-label="Play: Cities by the water"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+                            <div data-pg-video-failed hidden>Couldn't play <button type="button" data-pg-video-retry>Try again</button></div>
                         </div>
                         <h3>Cities by the water</h3>
                         <p>The site's own files: one for a phone, one for a wide screen</p>
                     </li>
                     <li>
                         <div class="pg-imageGroup" data-pg-video="film">
-                            <img src="https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" />
+                            <picture>
+                                <source type="image/avif" srcset="../media/cover-youtube-480.avif 480w, ../media/cover-youtube.avif 800w" sizes="(min-width: 80rem) 36.75rem, (min-width: 48rem) 50vw, 100vw" />
+                                <img src="../media/cover-youtube.jpg" srcset="../media/cover-youtube-480.jpg 480w, ../media/cover-youtube.jpg 800w" sizes="(min-width: 80rem) 36.75rem, (min-width: 48rem) 50vw, 100vw" width="800" height="450" alt="" loading="lazy" />
+                            </picture>
                             <a data-pg-video-play href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" aria-label="Play: Big Buck Bunny"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></a>
+                            <div data-pg-video-failed hidden>Couldn't play <button type="button" data-pg-video-retry>Try again</button></div>
                         </div>
                         <h3>YouTube</h3>
                         <p>One starting holds the other</p>
                     </li>
                     <li>
                         <div class="pg-imageGroup" data-pg-video="film">
-                            <img src="https://i.vimeocdn.com/video/452001751_640.jpg" width="640" height="360" alt="" loading="lazy" />
+                            <picture>
+                                <source type="image/avif" srcset="../media/cover-vimeo-480.avif 480w, ../media/cover-vimeo.avif 800w" sizes="(min-width: 80rem) 36.75rem, (min-width: 48rem) 50vw, 100vw" />
+                                <img src="../media/cover-vimeo.jpg" srcset="../media/cover-vimeo-480.jpg 480w, ../media/cover-vimeo.jpg 800w" sizes="(min-width: 80rem) 36.75rem, (min-width: 48rem) 50vw, 100vw" width="800" height="450" alt="" loading="lazy" />
+                            </picture>
                             <a data-pg-video-play href="https://vimeo.com/76979871" aria-label="Play: a Vimeo video"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></a>
+                            <div data-pg-video-failed hidden>Couldn't play <button type="button" data-pg-video-retry>Try again</button></div>
                         </div>
                         <h3>Vimeo</h3>
                         <p>The address's own settings are kept</p>
@@ -211,8 +238,10 @@
             <section class="still" aria-label="A picture, and the film on a card">
                 <div class="pg-imageGroup">
                     <picture>
-                        <source media="(min-width: 48rem)" srcset="../media/still-wide.jpg" width="1920" height="1080" />
-                        <img src="../media/still-phone.jpg" width="608" height="1080" alt="" loading="lazy" />
+                        <source type="image/avif" media="(min-width: 48rem)" srcset="../media/still-wide-1280.avif 1280w, ../media/still-wide.avif 1920w" sizes="max(100vw, 177.8vh)" width="1920" height="1080" />
+                        <source media="(min-width: 48rem)" srcset="../media/still-wide-1280.jpg 1280w, ../media/still-wide.jpg 1920w" sizes="max(100vw, 177.8vh)" width="1920" height="1080" />
+                        <source type="image/avif" srcset="../media/still-phone-405.avif 405w, ../media/still-phone.avif 608w" sizes="max(100vw, 56.3vh)" />
+                        <img src="../media/still-phone.jpg" srcset="../media/still-phone-405.jpg 405w, ../media/still-phone.jpg 608w" sizes="max(100vw, 56.3vh)" width="608" height="1080" alt="" loading="lazy" />
                     </picture>
                 </div>
                 <div class="over">
@@ -221,7 +250,10 @@
                 </div>
                 <a class="card" href="../media/film.mp4" data-pg-fancybox="film" data-pg-fancybox-width="1280" data-pg-fancybox-height="720" data-pg-fancybox-caption="Cities by the water">
                     <div class="pg-imageGroup">
-                        <img src="../media/film.jpg" width="1280" height="720" alt="" loading="lazy" />
+                        <picture>
+                            <source type="image/avif" srcset="../media/film-320.avif 320w, ../media/film-544.avif 544w" sizes="(min-width: 48rem) 17rem, 13.5rem" />
+                            <img src="../media/film-544.jpg" srcset="../media/film-320.jpg 320w, ../media/film-544.jpg 544w" sizes="(min-width: 48rem) 17rem, 13.5rem" width="544" height="306" alt="" loading="lazy" />
+                        </picture>
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
                     </div>
                     <span><b>Watch the film</b> 40 sec</span>
@@ -251,9 +283,31 @@
             setting("offscreen", "pause", (value) => banner.setAttribute("data-pg-video-offscreen", value));
             setting("height", "100svh", (value) => banner.style.setProperty("--pg-video-height", value));
             if (query.get("start") === "slow") banner.setAttribute("data-pg-video-min-speed", "2");
-            setting("start", query.get("start") || "yes", (value) => {
-                location.search = value === "yes" ? "" : `?start=${value}`;
-            });
+            // These two load the page again, each keeping the other.
+            const reload = (name, value) => {
+                if (value) query.set(name, value);
+                else query.delete(name);
+                location.search = query;
+            };
+            setting("start", query.get("start") || "yes", (value) => reload("start", value === "yes" ? "" : value));
+            setting("files", query.get("files") || "there", (value) => reload("files", value === "there" ? "" : value));
+
+            // ?files=missing — another name on every film's file; "Try again" puts the
+            // right one back.
+            if (query.get("files") === "missing") {
+                document.querySelectorAll("video[src], video source").forEach((part) => {
+                    part.setAttribute("src", part.getAttribute("src").replace(/[^/]+$/, "missing-$&"));
+                });
+                document.querySelectorAll("video").forEach((video) => video.load());
+                const again = (event) =>
+                    event.target
+                        .closest("[data-pg-video-retry]")
+                        ?.closest("[data-pg-video]")
+                        .querySelectorAll('[src*="missing-"]')
+                        .forEach((part) => part.setAttribute("src", part.getAttribute("src").replace("missing-", "")));
+                document.addEventListener("click", again, true);
+            }
+
             const now = (name) => document.querySelector(`[data-now="${name}"]`);
             banner.addEventListener("pg-video:state", (event) => {
                 now("state").textContent = event.detail.state;

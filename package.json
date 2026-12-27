@@ -1,7 +1,7 @@
 {
     "name": "@plusguard/video",
     "version": "1.0.0",
-    "description": "A silent film behind a banner, and films with sound that wait for a press: the picture at once, its own file for phone and wide screens, a play/pause button, low power mode handled. No dependencies, for any HTML or React.",
+    "description": "A silent film behind a banner, and films with sound that wait for a press: the picture at once, its own file for phone and wide screens, a play/pause button, low power mode handled, another try for a film that can't be had. No dependencies, for any HTML or React.",
     "type": "module",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",

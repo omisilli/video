@@ -4,7 +4,8 @@ A silent film behind a banner, and films with sound that wait for a press.
 The picture is there at once, the film comes over it when it can go on
 without stopping, and a phone gets a file of its own. Where a film may not
 start by itself — an iPhone in low power mode — the picture stays and a
-button says so.
+button says so. One that can't be had leaves its picture too, and offers
+another try.
 
 No dependencies.
 
@@ -84,6 +85,9 @@ see whether it should.
    still stops. `pause` is the default: a film nobody sees costs battery.
 
 Make the picture the film's **first frame** and nobody sees the change.
+Give it in the lighter formats and in the sizes it is shown in — an AVIF
+beside the JPEG, `srcset` and `sizes`: it is what the page opens with. The
+example's wide one is 87 KB as AVIF, 293 KB as JPEG.
 Without a picture there is a plain colour (`--pg-video-ground`) until the
 film comes — a frame can't be taken from a film that hasn't arrived.
 
@@ -182,6 +186,10 @@ an answer, when:
 Then `data-pg-video-state` is `blocked`, the picture stays and the button
 says what it does. A press plays the film in all four.
 
+**Its file can't be had** — a wrong address, no connection —: the state is
+`failed`, the picture stays and the buttons go. When the browser says the
+connection is back, the film is asked for again.
+
 ## The file
 
 What decides whether people wait is the file. One banner film, 25 seconds
@@ -229,6 +237,7 @@ them.
 <div class="pg-imageGroup" data-pg-video="film">
     <img src="film.jpg" alt="" loading="lazy" />
     <a data-pg-video-play href="film.mp4" aria-label="Play: our workshop"><svg>…</svg></a>
+    <div data-pg-video-failed hidden>Couldn't play <button type="button" data-pg-video-retry>Try again</button></div>
 </div>
 ```
 
@@ -242,6 +251,12 @@ The link's address says what plays:
 
 - **Nothing is asked for before the press**: no player, no cookie, only your
   picture. Their own settings in the address are kept (`?t=90`).
+- **The picture stays until the film plays**, a ring turning around the mark:
+  no black box while it is on its way.
+- **It couldn't be had:** the picture is back, and `data-pg-video-failed`
+  shows — your words, with a button that tries again. Left out, the play
+  button is there again and does the same. What goes wrong inside YouTube's or
+  Vimeo's player can't be seen from outside; they say it themselves.
 - **Without scripts the link is a link**, and opens the film.
 - **One at a time:** a film starting holds the others, and the banners go
   quiet. A YouTube or Vimeo player can't be held from outside: it is taken
@@ -263,6 +278,7 @@ A film of your own in two files: put the `<video>` in the box, and a
         <track kind="captions" srclang="en" label="English" src="film.en.vtt" />
     </video>
     <button type="button" data-pg-video-play aria-label="Play: our workshop"><svg>…</svg></button>
+    <div data-pg-video-failed hidden>Couldn't play <button type="button" data-pg-video-retry>Try again</button></div>
 </div>
 ```
 
@@ -322,12 +338,14 @@ On the element, or anywhere above it:
 | `data-pg-video-if` | in a button | `paused` · `playing` · `muted` · `sounding`: shown then |
 | `data-pg-video-text` | in a button | Its words |
 | `data-pg-video-play` | in a film | The link or button that plays it |
+| `data-pg-video-failed` | in a film | Shown when it couldn't be had. `hidden` in your HTML |
+| `data-pg-video-retry` | a button in it | Tries again |
 
 Written by the package, on the root, for your CSS:
 
 | | |
 | --- | --- |
-| `data-pg-video-state` | `idle` · `loading` · `playing` · `paused` · `blocked` · `failed` (the file didn't come: the picture stays, no button) |
+| `data-pg-video-state` | `idle` · `loading` · `playing` · `paused` · `blocked` · `failed` (the file couldn't be had: the picture stays) |
 | `data-pg-video-shown` | The film is in sight |
 | `data-pg-video-muted` | A banner without sound |
 
@@ -359,10 +377,40 @@ it as two components, `VideoBanner` and `VideoFilm`. React leaves `muted`
 out of the HTML it sends, and a film without it is refused: the package sets
 it itself.
 
+## In practice
+
+[`examples/in-practice`](examples/in-practice/static/index.html) is the same
+page the way we would build it on a site, with our other packages:
+
+- [skeleton](https://github.com/omisilli/skeleton) — grey for the banners,
+  their words, the films and the card before the data is there;
+- [image](https://github.com/omisilli/image) — each picture's box shines until
+  its file is there. Only the picture is waited for in grey: a film on its way
+  keeps its picture;
+- [loading-progress](https://github.com/omisilli/loading-progress) — the line
+  at the top, for the page and again for a film pressed:
+
+```js
+document.addEventListener("click", (event) => {
+    // After initVideo(): it has begun by now.
+    const film = event.target.closest("[data-pg-video-play], [data-pg-video-retry]")?.closest('[data-pg-video="film"]');
+    if (film?.getAttribute("data-pg-video-state") !== "loading") return;
+    film.addEventListener("pg-video:state", startLoading({ delay: 200 }), { once: true });
+});
+```
+
+- [fancybox](https://github.com/omisilli/fancybox) — the film on the card;
+- Lenis with our [scrollbar](https://github.com/omisilli/scrollbar).
+
+A skeleton's grey, or a ground of your own, on a film's box shows in place of
+`--pg-video-ground`.
+
 ## Accessibility
 
 - The words of the buttons are read aloud; they say what a press does.
-- `prefers-reduced-motion`: a banner waits for a press, and nothing fades.
+- `prefers-reduced-motion`: a banner waits for a press, nothing fades, and the
+  ring comes and goes instead of turning.
+- A film that couldn't be had: the focus goes to "Try again".
 - A banner's film is a picture that moves: give the section an
   `aria-label`, not the film.
 - A film that speaks needs captions: a `<track>` in your own `<video>`.
@@ -371,8 +419,9 @@ it itself.
 
 [`examples/static`](examples/static/index.html), [`examples/react`](examples/react/Example.tsx):
 a full-screen banner with every setting to try — a browser that refuses, a
-slow line, the three buttons —, one with sound, three films to press, and a
-picture with its card. The films are ours; please don't take them for your
+slow line, a file that can't be had, the three buttons —, one with sound, three films to press, and a
+picture with its card. [`examples/in-practice`](examples/in-practice/static/index.html)
+is the same page with our other packages. The films are ours; please don't take them for your
 own site.
 
 ## Licence

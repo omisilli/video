@@ -82,7 +82,11 @@ code {
     align-items: center;
     overflow: hidden;
 }
-.pg-imageGroup > img {
+.pg-imageGroup > picture {
+    display: contents;
+}
+.pg-imageGroup img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -312,13 +316,6 @@ code {
     inset: 0;
     z-index: -1;
 }
-.still > .pg-imageGroup picture,
-.still > .pg-imageGroup picture > img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
 .still > .pg-imageGroup::after {
     content: "";
     position: absolute;
@@ -344,7 +341,7 @@ code {
     border-radius: 0.5rem;
     overflow: hidden;
 }
-.card .pg-imageGroup > img {
+.card .pg-imageGroup img {
     transition: scale 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 /* A little dark, until the mouse is on it. */
@@ -382,7 +379,7 @@ code {
     border-radius: 0.25rem;
 }
 @media (hover: hover) {
-    .card:hover .pg-imageGroup > img {
+    .card:hover .pg-imageGroup img {
         scale: 1.05;
     }
     .card:hover .pg-imageGroup::after {
@@ -409,7 +406,7 @@ code {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .card .pg-imageGroup > img,
+    .card .pg-imageGroup img,
     .card .pg-imageGroup::after {
         transition: none;
     }

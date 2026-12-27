@@ -48,6 +48,9 @@
  * A screen that changes — a phone turned — to another <source>: that film,
  * from its start.
  *
+ * Its file can't be had: the picture stays, the buttons go. The connection
+ * back, it is asked for again.
+ *
  * The film, pressed to play:
  *     <div class="pg-imageGroup" data-pg-video="film">
  *         <img src="film.jpg" alt="" />
@@ -59,6 +62,12 @@
  * press. Files for phone and wide screens: a <video> with its sources in
  * the box, and a <button> for the link. One sound at a time: a film
  * starting holds the others, and the banners go quiet.
+ *
+ * Till the film plays its picture stays, with a ring around the mark. It
+ * couldn't be had: the picture is back, and this shows, in the box:
+ *         <div data-pg-video-failed hidden>
+ *             Couldn't play. <button type="button" data-pg-video-retry>Try again</button>
+ *         </div>
  *
  * On the root, for CSS: data-pg-video-state — idle, loading, playing,
  * paused, blocked, failed —, data-pg-video-shown once the film is in
@@ -103,6 +112,8 @@ interface Film {
     player: HTMLVideoElement | HTMLIFrameElement;
     /** Put there by the press: taken away again. */
     made: boolean;
+    /** It plays: in sight, over its picture. */
+    shown: boolean;
     off: (() => void)[];
 }
 
@@ -129,6 +140,12 @@ const once = (target: EventTarget, names: string[]) =>
         };
         names.forEach((n) => target.addEventListener(n, end));
     });
+
+/** None of its files could be had. With <source>s the video has no `error` of
+ *  its own, and play() is never answered: this is how it says so. */
+const lost = (video: HTMLVideoElement) => Boolean(video.error) || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE;
+/** `error` comes from the <source> before the next one is tried. */
+const NEXT = 50;
 
 /** data-pg-video-state, and its event when it is another. */
 function say(root: HTMLElement, state: VideoState): void {
@@ -201,6 +218,8 @@ async function start(b: Banner): Promise<void> {
         }
         b.begun = true;
         b.picked = pick(video);
+        // Out of a <template>, it looked for its file before it was on the page.
+        if (lost(video)) video.load();
         video.preload = "auto";
     }
     video.muted = b.muted;
@@ -314,20 +333,23 @@ function take(root: HTMLElement, sight: IntersectionObserver): void {
     video.playsInline = true;
     banners.set(root, b);
 
-    const listen = (target: EventTarget, name: string, fn: () => void) => {
-        target.addEventListener(name, fn);
-        b.off.push(() => target.removeEventListener(name, fn));
+    const listen = (target: EventTarget, name: string, fn: () => void, capture = false) => {
+        target.addEventListener(name, fn, capture);
+        b.off.push(() => target.removeEventListener(name, fn, capture));
     };
     // Stopped by something else — the system, a call: the button says so.
     listen(video, "pause", () => b.busy || draw(b));
     listen(video, "playing", () => b.busy || draw(b));
-    listen(video, "error", () => {
-        if (!video.error) return;
-        stop(b);
-        b.failed = true;
-        b.shown = false;
-        draw(b);
-    });
+    const onError = () =>
+        setTimeout(() => {
+            if (!lost(video) || banners.get(root) !== b) return;
+            stop(b);
+            b.failed = true;
+            b.shown = false;
+            draw(b);
+        }, NEXT);
+    // The <source>s' too: theirs doesn't bubble.
+    listen(video, "error", onError, true);
     new Set([...video.querySelectorAll("source")].map((s) => s.media).filter(Boolean)).forEach((media) =>
         listen(matchMedia(media), "change", () => swap(b)),
     );
@@ -392,7 +414,7 @@ function embedOf(href: string): string | null {
 function hush(root: HTMLElement): void {
     films.forEach((film) => {
         if (film.root === root) return;
-        if (film.player instanceof HTMLVideoElement) film.player.pause();
+        if (film.shown && film.player instanceof HTMLVideoElement) film.player.pause();
         else close(film);
     });
     banners.forEach((b) => {
@@ -411,29 +433,56 @@ function open(root: HTMLElement, button: HTMLElement): void {
     const embed = !own && href ? embedOf(href) : null;
     if (!own && !href) return;
 
-    const film: Film = { root, player: own || document.createElement(embed ? "iframe" : "video"), made: !own, off: [] };
+    const film: Film = {
+        root,
+        player: own || document.createElement(embed ? "iframe" : "video"),
+        made: !own,
+        shown: false,
+        off: [],
+    };
     const { player } = film;
     films.set(root, film);
     hush(root);
+    const listen = (event: string, fn: () => void, capture = false) => {
+        player.addEventListener(event, fn, capture);
+        film.off.push(() => player.removeEventListener(event, fn, capture));
+    };
+    // Till then the picture stays, and a ring says that it is on its way.
+    const show = () => {
+        if (films.get(root) !== film || film.shown) return;
+        film.shown = true;
+        root.setAttribute(`${P}-shown`, "");
+        say(root, player instanceof HTMLVideoElement && player.paused ? "paused" : "playing");
+        const at = document.activeElement;
+        if (!at || at === document.body || root.contains(at)) player.focus({ preventScroll: true });
+    };
 
     if (player instanceof HTMLVideoElement) {
-        const listen = (event: string, fn: () => void) => {
-            player.addEventListener(event, fn);
-            film.off.push(() => player.removeEventListener(event, fn));
-        };
         player.controls = true;
         player.playsInline = true;
         listen("play", () => {
             hush(root);
-            say(root, "playing");
+            if (film.shown) say(root, "playing");
         });
-        listen("pause", () => say(root, "paused"));
+        listen("playing", () => {
+            if (!film.shown && !player.paused) void drawn(player).then(show);
+        });
+        listen("pause", () => film.shown && say(root, "paused"));
         // Played out: the picture again, and its button.
         listen("ended", () => close(film));
+        listen(
+            "error",
+            () =>
+                setTimeout(() => {
+                    // Broken off later on, the player says so itself.
+                    if (films.get(root) === film && lost(player) && !(film.shown && player.duration)) close(film, "failed");
+                }, NEXT),
+            true,
+        );
         if (film.made) {
             player.src = href!;
             if (name) player.setAttribute("aria-label", name);
-        }
+        } else if (lost(player)) player.load();
     } else {
         player.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
         player.allowFullscreen = true;
@@ -441,23 +490,30 @@ function open(root: HTMLElement, button: HTMLElement): void {
         player.referrerPolicy = "strict-origin-when-cross-origin";
         player.title = name;
         player.src = embed!;
+        // What is in it can't be seen from here: there is a player, or there
+        // is what the browser says instead.
+        listen("load", show);
     }
     if (film.made) {
         player.setAttribute(`${P}-player`, "");
         root.append(player);
     }
-    root.setAttribute(`${P}-shown`, "");
-    say(root, "playing");
+    fails(root, false);
+    say(root, "loading");
     // In the press itself. Refused all the same: the player's own button is
     // there.
-    if (player instanceof HTMLVideoElement) player.play().catch(() => {});
-    player.focus({ preventScroll: true });
+    if (player instanceof HTMLVideoElement)
+        player.play().catch((error: DOMException) => error.name === "NotAllowedError" && show());
 }
 
-function close(film: Film): void {
+const fails = (root: HTMLElement, yes: boolean) =>
+    root.querySelectorAll<HTMLElement>(at("failed")).forEach((el) => (el.hidden = !yes));
+
+function close(film: Film, state: "idle" | "failed" = "idle"): void {
     const { root, player } = film;
     if (!films.delete(root)) return;
-    const focused = player === document.activeElement;
+    const button = root.querySelector<HTMLElement>(at("play"));
+    const focused = [player, button].includes(document.activeElement as HTMLElement);
     film.off.forEach((off) => off());
     if (player instanceof HTMLVideoElement) {
         player.pause();
@@ -469,8 +525,9 @@ function close(film: Film): void {
     }
     if (film.made) player.remove();
     root.removeAttribute(`${P}-shown`);
-    say(root, "idle");
-    if (focused) root.querySelector<HTMLElement>(at("play"))?.focus({ preventScroll: true });
+    fails(root, state === "failed");
+    say(root, state);
+    if (focused) ((state === "failed" && root.querySelector<HTMLElement>(at("retry"))) || button)?.focus({ preventScroll: true });
 }
 
 /* ---------- The page ---------- */
@@ -498,6 +555,14 @@ export function initVideo(): () => void {
         }),
     );
     const all = () => banners.forEach(settle);
+    // The connection is back: what couldn't be had, again.
+    const onOnline = () =>
+        banners.forEach((b) => {
+            if (!b.failed) return;
+            b.failed = false;
+            b.video.load();
+            settle(b);
+        });
     const look = () => {
         banners.forEach((b) => (b.root.isConnected && b.root.contains(b.video) ? null : drop(b, sight)));
         films.forEach((film) => (film.root.isConnected ? null : close(film)));
@@ -506,7 +571,7 @@ export function initVideo(): () => void {
 
     const onClick = (event: MouseEvent) => {
         const target = event.target instanceof Element ? event.target : null;
-        const el = target?.closest<HTMLElement>(`${at("toggle")}, ${at("sound")}, ${at("play")}`);
+        const el = target?.closest<HTMLElement>(`${at("toggle")}, ${at("sound")}, ${at("play")}, ${at("retry")}`);
         const root = el?.closest<HTMLElement>(`[${P}]`);
         if (!el || !root) return;
         if (el.matches(at("play"))) {
@@ -514,6 +579,11 @@ export function initVideo(): () => void {
             if (root.getAttribute(P) !== "film" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             open(root, el);
+            return;
+        }
+        if (el.matches(at("retry"))) {
+            const play = root.querySelector<HTMLElement>(at("play"));
+            if (play && root.getAttribute(P) === "film") open(root, play);
             return;
         }
         const b = banners.get(root);
@@ -539,6 +609,7 @@ export function initVideo(): () => void {
     document.addEventListener("visibilitychange", all);
     // Back with the back button: iOS left it paused.
     addEventListener("pageshow", all);
+    addEventListener("online", onOnline);
     still.addEventListener("change", all);
     watcher.observe(document.documentElement, {
         childList: true,
@@ -553,8 +624,9 @@ export function initVideo(): () => void {
         document.removeEventListener("click", onClick);
         document.removeEventListener("visibilitychange", all);
         removeEventListener("pageshow", all);
+        removeEventListener("online", onOnline);
         still?.removeEventListener("change", all);
-        films.forEach(close);
+        films.forEach((film) => close(film));
         banners.forEach((b) => drop(b, sight));
         sight.disconnect();
     };
